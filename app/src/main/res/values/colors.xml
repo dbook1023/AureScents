@@ -1,0 +1,16 @@
+<resources>
+    <color name="luxury_blue">#0A192F</color>
+    <color name="luxury_blue_light">#112240</color>
+    <color name="gold_accent">#C5A059</color>
+    <color name="gold_muted">#8E733E</color>
+    <color name="text_white">#E6F1FF</color>
+    <color name="text_gray">#8892B0</color>
+    <color name="search_bg">#1A2C42</color>
+    <color name="gold_border">#33C5A059</color>
+    <color name="login_gradient_start">#0D1B2A</color>
+    <color name="login_gradient_end">#050A14</color>
+    <color name="nav_inactive">#415A77</color>
+    <color name="input_bg">#16253D</color>
+
+
+</resources>
