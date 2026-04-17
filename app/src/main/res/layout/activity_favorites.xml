@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/luxury_blue">
 
-    <!-- Header Section with Gradient -->
+    <!-- Header Section -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/headerLayout"
         android:layout_width="match_parent"
@@ -16,7 +16,7 @@
         android:paddingBottom="20dp"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
-        android:background="@drawable/gradient_header"
+        android:background="@color/luxury_blue"
         app:layout_constraintTop_toTopOf="parent">
 
         <TextView

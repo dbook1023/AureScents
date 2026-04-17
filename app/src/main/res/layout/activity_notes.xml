@@ -5,17 +5,18 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/luxury_blue">
+    android:background="@color/luxury_blue"
+    android:fitsSystemWindows="true">
 
-    <!-- Header Section with Gradient -->
+    <!-- Header Section -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/headerLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingTop="32dp"
-        android:paddingBottom="24dp"
-        android:paddingHorizontal="24dp"
-        android:background="@drawable/gradient_header"
+        android:paddingTop="@dimen/header_padding_top"
+        android:paddingBottom="@dimen/header_padding_bottom"
+        android:paddingHorizontal="@dimen/screen_padding"
+        android:background="@color/luxury_blue"
         app:layout_constraintTop_toTopOf="parent">
 
         <TextView
@@ -36,6 +37,10 @@
             android:text="@string/see_all"
             android:textColor="@color/text_gray"
             android:textSize="14sp"
+            android:padding="8dp"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:gravity="center"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"/>
@@ -52,19 +57,22 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="@dimen/screen_padding">
 
             <!-- Accords Grid (Limited) -->
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/cgAccords"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 app:chipSpacingHorizontal="8dp"
-                app:chipSpacingVertical="4dp">
+                app:chipSpacingVertical="4dp"
+                app:singleLine="false"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
 
                 <com.google.android.material.chip.Chip
                     style="@style/Widget.Material3.Chip.Filter"
@@ -118,19 +126,25 @@
 
             </com.google.android.material.chip.ChipGroup>
 
-            <!-- Note Detail Section -->
+            <!-- Responsive Card for Image -->
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                app:cardCornerRadius="20dp"
+                android:id="@+id/cardNoteImage"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/card_margin_top"
+                app:cardCornerRadius="@dimen/card_corner_radius"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp"
-                app:cardBackgroundColor="@color/luxury_blue_light">
+                app:cardBackgroundColor="@color/luxury_blue_light"
+                app:layout_constraintDimensionRatio="H,16:9"
+                app:layout_constraintTop_toBottomOf="@id/cgAccords"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
 
                 <ImageView
+                    android:id="@+id/ivNoteDetail"
                     android:layout_width="match_parent"
-                    android:layout_height="220dp"
+                    android:layout_height="match_parent"
                     android:scaleType="centerCrop"
                     android:src="@drawable/img_vanilla"
                     android:contentDescription="@string/vanilla" />
@@ -140,40 +154,52 @@
                 android:id="@+id/tvNoteName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/text_margin_top"
                 android:fontFamily="sans-serif"
                 android:text="@string/vanilla"
                 android:textColor="@color/text_white"
                 android:textSize="24sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:layout_constraintTop_toBottomOf="@id/cardNoteImage"
+                app:layout_constraintStart_toStartOf="parent"/>
 
             <TextView
                 android:id="@+id/tvNoteDescription"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:lineSpacingExtra="6dp"
                 android:text="@string/vanilla_desc"
                 android:textColor="@color/text_white"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                app:layout_constraintTop_toBottomOf="@id/tvNoteName"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"/>
 
             <!-- Additional Details -->
             <TextView
+                android:id="@+id/tvScentProfileTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="@dimen/section_margin_top"
                 android:text="@string/scent_profile"
                 android:textColor="@color/gold_accent"
                 android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:layout_constraintTop_toBottomOf="@id/tvNoteDescription"
+                app:layout_constraintStart_toStartOf="parent"/>
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:id="@+id/llScentProfile"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:orientation="horizontal"
                 android:weightSum="3"
-                android:baselineAligned="false">
+                android:baselineAligned="false"
+                app:layout_constraintTop_toBottomOf="@id/tvScentProfileTitle"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -248,150 +274,31 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/tvPerfumesTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="@dimen/section_margin_top"
                 android:text="@string/perfumes_same_notes"
                 android:textColor="@color/gold_accent"
                 android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:layout_constraintTop_toBottomOf="@id/llScentProfile"
+                app:layout_constraintStart_toStartOf="parent"/>
 
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPerfumesWithNotes"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="@color/luxury_blue_light"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp">
+                android:background="@drawable/input_bg"
+                app:layout_constraintTop_toBottomOf="@id/tvPerfumesTitle"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                tools:listitem="@layout/item_perfume_card"/>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <!-- Perfume Item 1 -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingVertical="8dp">
-                        <View
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="@drawable/circle_bg" />
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:layout_marginStart="16dp"
-                            android:layout_weight="1">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Y EDP"
-                                android:textColor="@color/text_white"
-                                android:textSize="14sp"
-                                android:textStyle="bold"/>
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="YSL"
-                                android:textColor="@color/text_gray"
-                                android:textSize="12sp"/>
-                        </LinearLayout>
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_add"
-                            android:contentDescription="@string/desc_add_to_favorites"
-                            app:tint="@color/text_white"/>
-                    </LinearLayout>
-
-                    <!-- Perfume Item 2 -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingVertical="8dp">
-                        <View
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="@drawable/circle_bg" />
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:layout_marginStart="16dp"
-                            android:layout_weight="1">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Coral Fantasy"
-                                android:textColor="@color/text_white"
-                                android:textSize="14sp"
-                                android:textStyle="bold"/>
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Valentino"
-                                android:textColor="@color/text_gray"
-                                android:textSize="12sp"/>
-                        </LinearLayout>
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_add"
-                            android:contentDescription="@string/desc_add_to_favorites"
-                            app:tint="@color/text_white"/>
-                    </LinearLayout>
-
-                    <!-- Perfume Item 3 -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingVertical="8dp">
-                        <View
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="@drawable/circle_bg" />
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:layout_marginStart="16dp"
-                            android:layout_weight="1">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Phantom Intense"
-                                android:textColor="@color/text_white"
-                                android:textSize="14sp"
-                                android:textStyle="bold"/>
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Rabanne"
-                                android:textColor="@color/text_gray"
-                                android:textSize="12sp"/>
-                        </LinearLayout>
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_add"
-                            android:contentDescription="@string/desc_add_to_favorites"
-                            app:tint="@color/text_white"/>
-                    </LinearLayout>
-
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 
     <!-- Bottom Navigation -->

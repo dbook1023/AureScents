@@ -17,6 +17,7 @@
 
         <ImageView
             android:id="@+id/ivSettings"
+            android:paddingTop="2dp"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_margin="20dp"

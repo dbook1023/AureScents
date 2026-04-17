@@ -2,24 +2,27 @@ package com.example.aurescents
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import com.example.aurescents.ui.WelcomeScreen
+import com.example.aurescents.ui.theme.AureScentsTheme
 
-class WelcomeActivity : AppCompatActivity() {
+class WelcomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_welcome)
-        
-        findViewById<Button>(R.id.btnLogin).setOnClickListener {
-            startActivity(Intent(this, LoginActivity::class.java))
-        }
-        
-        findViewById<Button>(R.id.btnSignup).setOnClickListener {
-            startActivity(Intent(this, SignupActivity::class.java))
+        setContent {
+            AureScentsTheme {
+                WelcomeScreen(
+                    onLoginClick = {
+                        startActivity(Intent(this, LoginActivity::class.java))
+                    },
+                    onSignupClick = {
+                        startActivity(Intent(this, SignupActivity::class.java))
+                    }
+                )
+            }
         }
     }
 }
