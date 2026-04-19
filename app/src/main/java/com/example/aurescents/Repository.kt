@@ -6,6 +6,10 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.storage.storage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import java.io.File
 import java.util.UUID
 
@@ -43,20 +47,17 @@ object Repository {
 
     suspend fun getAllPerfumes(): List<Perfume> = withContext(Dispatchers.IO) {
         try {
-            // Fetch everything without database-side ordering to avoid crashes on missing columns
             val response = supabase.from("perfumes").select()
             val perfumes = response.decodeList<Perfume>()
             
-            // Sort in memory: Use created_at if available, otherwise fallback to id
             val sortedPerfumes = perfumes.sortedWith(
                 compareByDescending<Perfume> { it.createdAt ?: "" }
                 .thenByDescending { it.id }
             )
             
-            Log.d(TAG, "Successfully fetched ${sortedPerfumes.size} perfumes")
             sortedPerfumes.filter { !it.isArchived }
         } catch (e: Exception) {
-            Log.e(TAG, "Error fetching all perfumes - falling back to empty list", e)
+            Log.e(TAG, "Error fetching all perfumes", e)
             emptyList()
         }
     }
@@ -75,7 +76,8 @@ object Repository {
     suspend fun getPerfumesByAccord(accord: String): List<Perfume> = withContext(Dispatchers.IO) {
         try {
             val all = getAllPerfumes()
-            all.filter { it.mainAccords?.any { a -> a.equals(accord, ignoreCase = true) } == true }
+            val target = accord.trim()
+            all.filter { it.mainAccords?.any { a -> a.trim().equals(target, ignoreCase = true) } == true }
         } catch (e: Exception) {
             emptyList()
         }
@@ -84,7 +86,12 @@ object Repository {
     suspend fun getPerfumesByIntensity(intensity: String): List<Perfume> = withContext(Dispatchers.IO) {
         try {
             val all = getAllPerfumes()
-            all.filter { it.longevity.equals(intensity, ignoreCase = true) || it.sillage.equals(intensity, ignoreCase = true) }
+            val target = intensity.trim()
+            all.filter { 
+                val sillageMatch = it.sillage?.trim()?.equals(target, ignoreCase = true) == true
+                val longevityMatch = it.longevity?.trim()?.equals(target, ignoreCase = true) == true
+                sillageMatch || longevityMatch
+            }
         } catch (e: Exception) {
             emptyList()
         }
@@ -93,7 +100,8 @@ object Repository {
     suspend fun getPerfumesByOccasion(occasion: String): List<Perfume> = withContext(Dispatchers.IO) {
         try {
             val all = getAllPerfumes()
-            all.filter { it.bestTimeToWear.equals(occasion, ignoreCase = true) }
+            val target = occasion.trim()
+            all.filter { it.bestTimeToWear?.trim()?.equals(target, ignoreCase = true) == true }
         } catch (e: Exception) {
             emptyList()
         }
@@ -178,11 +186,12 @@ object Repository {
 
     suspend fun getPerfumesByNote(noteName: String): List<Perfume> = withContext(Dispatchers.IO) {
         try {
+            val target = noteName.trim()
             getAllPerfumes().filter { p ->
-                p.topNotes?.any { it.equals(noteName, ignoreCase = true) } == true || 
-                p.middleNotes?.any { it.equals(noteName, ignoreCase = true) } == true || 
-                p.baseNotes?.any { it.equals(noteName, ignoreCase = true) } == true ||
-                p.mainAccords?.any { it.equals(noteName, ignoreCase = true) } == true
+                p.topNotes?.any { it.trim().equals(target, ignoreCase = true) } == true || 
+                p.middleNotes?.any { it.trim().equals(target, ignoreCase = true) } == true || 
+                p.baseNotes?.any { it.trim().equals(target, ignoreCase = true) } == true ||
+                p.mainAccords?.any { it.trim().equals(target, ignoreCase = true) } == true
             }
         } catch (e: Exception) {
             emptyList()
@@ -304,7 +313,6 @@ object Repository {
 
     suspend fun getRecentlyViewed(userId: String): List<Perfume> = withContext(Dispatchers.IO) {
         try {
-            // Fetch directly. Order in memory to handle missing viewed_at column
             val recent = supabase.from("recently_viewed").select {
                 filter { eq("user_id", userId) }
                 limit(20)
@@ -312,7 +320,6 @@ object Repository {
             
             if (recent.isEmpty()) return@withContext emptyList()
             
-            // Order by ID descending (or timestamp if exists) to get latest first
             val sortedRecent = recent.sortedByDescending { it.id }
             val perfumeIds = sortedRecent.map { it.perfumeId }.distinct()
             val allPerfumes = getAllPerfumes()
@@ -326,14 +333,12 @@ object Repository {
 
     suspend fun addToRecentlyViewed(userId: String, perfumeId: String) = withContext(Dispatchers.IO) {
         try {
-            // First remove existing view entry to handle duplicate view and bring to top
             supabase.from("recently_viewed").delete {
                 filter { 
                     eq("user_id", userId)
                     eq("perfume_id", perfumeId)
                 }
             }
-            // Use a map to insert only valid columns, avoiding crashes on missing columns
             val data = mapOf(
                 "user_id" to userId,
                 "perfume_id" to perfumeId
@@ -366,31 +371,28 @@ object Repository {
 
     suspend fun addPerfume(perfume: Perfume) = withContext(Dispatchers.IO) {
         try {
-            // We use a Map for insertion to safely ignore the 'created_at' field 
-            // if it's null, allowing Supabase to use its DEFAULT NOW() value.
-            val data = mutableMapOf<String, Any?>(
-                "id" to perfume.id,
-                "name" to perfume.name,
-                "brand" to perfume.brand,
-                "perfumer_id" to perfume.perfumerId,
-                "perfumer_name" to perfume.perfumerName,
-                "perfumer_bio" to perfume.perfumerBio,
-                "short_description" to perfume.shortDescription,
-                "full_description" to perfume.fullDescription,
-                "image_url" to perfume.imageUrl,
-                "category" to perfume.category,
-                "main_accords" to perfume.mainAccords,
-                "longevity" to perfume.longevity,
-                "sillage" to perfume.sillage,
-                "gender" to perfume.gender,
-                "best_time_to_wear" to perfume.bestTimeToWear,
-                "top_notes" to perfume.topNotes,
-                "middle_notes" to perfume.middleNotes,
-                "base_notes" to perfume.baseNotes,
-                "is_archived" to perfume.isArchived
-            )
-            // Only add created_at if it's explicitly set
-            perfume.createdAt?.let { data["created_at"] = it }
+            val data = buildJsonObject {
+                put("id", perfume.id)
+                put("name", perfume.name)
+                put("brand", perfume.brand)
+                put("perfumer_id", perfume.perfumerId)
+                put("perfumer_name", perfume.perfumerName)
+                put("perfumer_bio", perfume.perfumerBio)
+                put("short_description", perfume.shortDescription)
+                put("full_description", perfume.fullDescription)
+                put("image_url", perfume.imageUrl)
+                put("category", perfume.category)
+                putJsonArray("main_accords") { perfume.mainAccords?.forEach { add(it) } }
+                putJsonArray("top_notes") { perfume.topNotes?.forEach { add(it) } }
+                putJsonArray("middle_notes") { perfume.middleNotes?.forEach { add(it) } }
+                putJsonArray("base_notes") { perfume.baseNotes?.forEach { add(it) } }
+                put("longevity", perfume.longevity)
+                put("sillage", perfume.sillage)
+                put("gender", perfume.gender)
+                put("best_time_to_wear", perfume.bestTimeToWear)
+                put("is_archived", perfume.isArchived)
+                if (perfume.createdAt != null) put("created_at", perfume.createdAt)
+            }
             
             supabase.from("perfumes").insert(data)
         } catch (e: Exception) {
@@ -401,7 +403,31 @@ object Repository {
 
     suspend fun updatePerfume(perfume: Perfume) = withContext(Dispatchers.IO) {
         try {
-            supabase.from("perfumes").update(perfume) {
+            // FIXED: Using buildJsonObject ensures Lists are correctly serialized as JSON arrays
+            val data = buildJsonObject {
+                put("name", perfume.name)
+                put("brand", perfume.brand)
+                put("perfumer_id", perfume.perfumerId)
+                put("perfumer_name", perfume.perfumerName)
+                put("perfumer_bio", perfume.perfumerBio)
+                put("short_description", perfume.shortDescription)
+                put("full_description", perfume.fullDescription)
+                put("image_url", perfume.imageUrl)
+                put("category", perfume.category)
+                putJsonArray("main_accords") { perfume.mainAccords?.forEach { add(it) } }
+                putJsonArray("top_notes") { perfume.topNotes?.forEach { add(it) } }
+                putJsonArray("middle_notes") { perfume.middleNotes?.forEach { add(it) } }
+                putJsonArray("base_notes") { perfume.baseNotes?.forEach { add(it) } }
+                put("longevity", perfume.longevity)
+                put("sillage", perfume.sillage)
+                put("gender", perfume.gender)
+                put("best_time_to_wear", perfume.bestTimeToWear)
+                put("is_archived", perfume.isArchived)
+                // Skip created_at if it's null to avoid issues with missing columns
+                if (perfume.createdAt != null) put("created_at", perfume.createdAt)
+            }
+
+            supabase.from("perfumes").update(data) {
                 filter { eq("id", perfume.id) }
             }
         } catch (e: Exception) {

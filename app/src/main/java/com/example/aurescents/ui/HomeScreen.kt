@@ -85,12 +85,13 @@ fun HomeScreen(
                         accordPerfumes = mapOf(firstAccord to Repository.getPerfumesByAccord(firstAccord))
                     }
                     
-                    profile.preferredIntensity?.let {
-                        intensityPerfumes = Repository.getPerfumesByIntensity(it)
+                    // FIXED: Fetch all perfumes based on personalization criteria correctly
+                    profile.preferredIntensity?.let { intensity ->
+                        intensityPerfumes = Repository.getPerfumesByIntensity(intensity)
                     }
                     
-                    profile.preferredOccasion?.let {
-                        occasionPerfumes = Repository.getPerfumesByOccasion(it)
+                    profile.preferredOccasion?.let { occasion ->
+                        occasionPerfumes = Repository.getPerfumesByOccasion(occasion)
                     }
                 }
                 favoriteIds = Repository.getFavorites(user.id).map { it.id }.toSet()
@@ -137,9 +138,7 @@ fun HomeScreen(
 
     // New Arrivals Section: Sorted strictly by createdAt descending (Latest first)
     val newArrivals = remember(allPerfumes) {
-        allPerfumes
-            .sortedWith(compareByDescending<Perfume> { it.createdAt ?: "" }.thenByDescending { it.id })
-            .take(10)
+        allPerfumes.take(10)
     }
 
     GlassBackground {
@@ -294,8 +293,6 @@ fun HomeScreen(
                 body = "Are you sure you want to exit the vault?",
                 confirmText = "Exit",
                 onConfirm = {
-                    // FIX: Use moveTaskToBack(true) to hide the app WITHOUT closing the activity.
-                    // This preserves the session reliably.
                     (context as? Activity)?.moveTaskToBack(true)
                     showExitDialog = false
                 },
