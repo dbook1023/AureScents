@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 
 class PerfumeAdapter(
     private val items: List<Perfume>,
@@ -30,9 +31,12 @@ class PerfumeAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
         holder.name.text = item.name
-        holder.desc.text = item.description
+        holder.desc.text = item.shortDescription
         holder.brand.text = item.brand
-        holder.image.setImageResource(item.imageResId)
+        holder.image.load(item.imageUrl) {
+            crossfade(true)
+            placeholder(R.drawable.ic_logo)
+        }
         
         holder.itemView.setOnClickListener {
             onItemClick(item)

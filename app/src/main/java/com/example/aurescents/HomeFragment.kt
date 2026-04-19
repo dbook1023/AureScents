@@ -18,7 +18,14 @@ class HomeFragment : Fragment() {
         return ComposeView(requireContext()).apply {
             setContent {
                 AureScentsTheme {
-                    HomeScreen(onPerfumeClick = {})
+                    HomeScreen(
+                        onPerfumeClick = { perfume ->
+                            // Handle navigation if needed, though this is a fragment
+                        },
+                        onSearchClick = {
+                            // Handle search click
+                        }
+                    )
                 }
             }
         }

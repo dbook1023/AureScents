@@ -18,7 +18,7 @@ class FavoritesFragment : Fragment() {
         return ComposeView(requireContext()).apply {
             setContent {
                 AureScentsTheme {
-                    FavoritesScreen(onPerfumeClick = {})
+                    FavoritesScreen(onPerfumeClick = { })
                 }
             }
         }
