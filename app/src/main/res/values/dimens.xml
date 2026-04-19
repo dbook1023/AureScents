@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding">24dp</dimen>
+    <dimen name="header_padding_top">32dp</dimen>
+    <dimen name="header_padding_bottom">24dp</dimen>
+    <dimen name="card_margin_top">32dp</dimen>
+    <dimen name="text_margin_top">24dp</dimen>
+    <dimen name="section_margin_top">28dp</dimen>
+    <dimen name="item_spacing">12dp</dimen>
+    <dimen name="card_corner_radius">20dp</dimen>
+</resources>
