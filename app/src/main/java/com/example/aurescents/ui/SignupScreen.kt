@@ -114,7 +114,7 @@ fun SignupScreen(
             }
 
             Text(
-                text = "Join the Vault",
+                text = "Create an Account",
                 color = TextWhite,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,

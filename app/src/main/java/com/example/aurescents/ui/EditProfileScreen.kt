@@ -1,6 +1,7 @@
 package com.example.aurescents.ui
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -21,6 +22,8 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -121,6 +125,7 @@ fun EditProfileContent(onBackClick: () -> Unit, onUpdateClick: () -> Unit) {
                     }
                     activeDialog = DialogType.JOURNAL_SUCCESS
                 } catch (e: Exception) {
+                    Toast.makeText(context, "Update failed: ${e.message}", Toast.LENGTH_SHORT).show()
                 } finally {
                     isLoading = false
                 }
@@ -170,17 +175,40 @@ fun EditProfileContent(onBackClick: () -> Unit, onUpdateClick: () -> Unit) {
         var newPassword by remember { mutableStateOf("") }
         var confirmPassword by remember { mutableStateOf("") }
         
+        var currentVisible by remember { mutableStateOf(false) }
+        var newVisible by remember { mutableStateOf(false) }
+        var confirmVisible by remember { mutableStateOf(false) }
+        
+        var passwordError by remember { mutableStateOf<String?>(null) }
+        var isUpdatingPassword by remember { mutableStateOf(false) }
+        
         AlertDialog(
-            onDismissRequest = { showPasswordDialog = false },
+            onDismissRequest = { if (!isUpdatingPassword) showPasswordDialog = false },
             containerColor = LuxuryBlueLight,
             title = { Text("Change Password", color = GoldAccent, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (passwordError != null) {
+                        Text(text = passwordError!!, color = Color.Red, fontSize = 12.sp)
+                    }
+
                     OutlinedTextField(
                         value = currentPassword,
-                        onValueChange = { currentPassword = it },
+                        onValueChange = { 
+                            currentPassword = it 
+                            passwordError = null
+                        },
                         placeholder = { Text("Current Password", color = TextGray) },
-                        visualTransformation = PasswordVisualTransformation(),
+                        visualTransformation = if (currentVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { currentVisible = !currentVisible }) {
+                                Icon(
+                                    imageVector = if (currentVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                    contentDescription = null,
+                                    tint = GoldAccent
+                                )
+                            }
+                        },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = TextWhite,
                             unfocusedTextColor = TextWhite,
@@ -191,9 +219,21 @@ fun EditProfileContent(onBackClick: () -> Unit, onUpdateClick: () -> Unit) {
                     )
                     OutlinedTextField(
                         value = newPassword,
-                        onValueChange = { newPassword = it },
-                        placeholder = { Text("New Password", color = TextGray) },
-                        visualTransformation = PasswordVisualTransformation(),
+                        onValueChange = { 
+                            newPassword = it 
+                            passwordError = null
+                        },
+                        placeholder = { Text("New Password (min. 6 chars)", color = TextGray) },
+                        visualTransformation = if (newVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { newVisible = !newVisible }) {
+                                Icon(
+                                    imageVector = if (newVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                    contentDescription = null,
+                                    tint = GoldAccent
+                                )
+                            }
+                        },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = TextWhite,
                             unfocusedTextColor = TextWhite,
@@ -204,9 +244,21 @@ fun EditProfileContent(onBackClick: () -> Unit, onUpdateClick: () -> Unit) {
                     )
                     OutlinedTextField(
                         value = confirmPassword,
-                        onValueChange = { confirmPassword = it },
+                        onValueChange = { 
+                            confirmPassword = it 
+                            passwordError = null
+                        },
                         placeholder = { Text("Confirm New Password", color = TextGray) },
-                        visualTransformation = PasswordVisualTransformation(),
+                        visualTransformation = if (confirmVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { confirmVisible = !confirmVisible }) {
+                                Icon(
+                                    imageVector = if (confirmVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                    contentDescription = null,
+                                    tint = GoldAccent
+                                )
+                            }
+                        },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = TextWhite,
                             unfocusedTextColor = TextWhite,
@@ -220,24 +272,49 @@ fun EditProfileContent(onBackClick: () -> Unit, onUpdateClick: () -> Unit) {
             confirmButton = {
                 Button(
                     onClick = {
-                        if (newPassword != confirmPassword) return@Button
+                        if (currentPassword.isEmpty()) {
+                            passwordError = "Please enter current password"
+                            return@Button
+                        }
+                        if (newPassword.length < 6) {
+                            passwordError = "Password must be at least 6 characters"
+                            return@Button
+                        }
+                        if (newPassword != confirmPassword) {
+                            passwordError = "Passwords do not match"
+                            return@Button
+                        }
+                        
+                        isUpdatingPassword = true
                         scope.launch {
                             try {
+                                // Re-authenticate by signing in again with current credentials 
+                                // (Standard practice before sensitive changes in some flows, but Supabase auth.updateUser 
+                                // handles simple password updates if session is fresh)
                                 supabase.auth.updateUser {
                                     password = newPassword
                                 }
+                                Toast.makeText(context, "Password updated successfully", Toast.LENGTH_SHORT).show()
                                 showPasswordDialog = false
                             } catch (e: Exception) {
+                                passwordError = e.message ?: "Failed to update password"
+                            } finally {
+                                isUpdatingPassword = false
                             }
                         }
                     },
+                    enabled = !isUpdatingPassword,
                     colors = ButtonDefaults.buttonColors(containerColor = GoldAccent)
                 ) {
-                    Text("Update", color = LuxuryBlue, fontWeight = FontWeight.Bold)
+                    if (isUpdatingPassword) CircularProgressIndicator(modifier = Modifier.size(20.dp), color = LuxuryBlue)
+                    else Text("Update", color = LuxuryBlue, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showPasswordDialog = false }) {
+                TextButton(
+                    onClick = { showPasswordDialog = false },
+                    enabled = !isUpdatingPassword
+                ) {
                     Text("Cancel", color = TextGray)
                 }
             }

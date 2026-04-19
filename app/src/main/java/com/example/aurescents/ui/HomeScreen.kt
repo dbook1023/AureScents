@@ -294,7 +294,10 @@ fun HomeScreen(
                 body = "Are you sure you want to exit the vault?",
                 confirmText = "Exit",
                 onConfirm = {
-                    (context as? Activity)?.finish()
+                    // FIX: Use moveTaskToBack(true) to hide the app WITHOUT closing the activity.
+                    // This preserves the session reliably.
+                    (context as? Activity)?.moveTaskToBack(true)
+                    showExitDialog = false
                 },
                 onDismiss = { showExitDialog = false }
             )
